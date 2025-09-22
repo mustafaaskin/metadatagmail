@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}{{ file.filename }} - Veri Detayı{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Ana Sayfa</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('view_data') }}">Veri Listesi</a></li>
+                <li class="breadcrumb-item active">{{ file.filename }}</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0">{{ file.filename }}</h1>
+    </div>
+    <div class="btn-group">
+        {% if file.drive_link %}
+            <button class="btn btn-success" onclick="openDriveLink('{{ file.drive_link }}')">
+                <i class="fab fa-google-drive me-2"></i>Google Drive'da Aç
+            </button>
+        {% endif %}
+        <a href="{{ url_for('edit_data', id=file.id) }}" class="btn btn-warning">
+            <i class="fas fa-edit me-2"></i>Düzenle
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Ana Bilgiler -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Dosya Bilgileri
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            {% if file.file_size %}
+                            <tr>
+                                <td class="fw-bold text-muted">Dosya Boyutu:</td>
+                                <td>{{ file.file_size }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td class="fw-bold text-muted">Eklenme Tarihi:</td>
+                                <td>{{ file.upload_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-muted">Son Güncelleme:</td>
+                                <td>{{ file.last_modified.strftime('%d.%m.%Y %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-muted">Durum:</td>
+                                <td>
+                                    <span class="badge bg-success">Aktif</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Açıklama -->
+                {% if file.description %}
+                <div class="mt-3">
+                    <h6 class="fw-bold text-muted">Açıklama:</h6>
+                    <p class="mb-0">{{ file.description }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Etiketler -->
+                {% if file.tags %}
+                <div class="mt-3">
+                    <h6 class="fw-bold text-muted">Etiketler:</h6>
+                    <div class="tags">
+                        {% for tag in file.tags.split(',') %}
+                            <span class="tag">{{ tag.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Konum ve Erişim -->
+    <div class="col-md-4">
+        <!-- Google Drive Konumu -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fab fa-google-drive me-2"></i>
+                    Google Drive Konumu
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <i class="fas fa-folder me-1 text-muted"></i>
+                    <small>{{ file.drive_path }}</small>
+                </p>
+                
+                {% if file.drive_link %}
+                    <button class="btn btn-success w-100" onclick="openDriveLink('{{ file.drive_link }}')">
+                        <i class="fab fa-google-drive me-2"></i>
+                        Google Drive'da Aç
+                    </button>
+                {% else %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Direkt link eklenmemiş
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hızlı Eylemler -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>
+                    Eylemler
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_data', id=file.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-2"></i>Düzenle
+                    </a>
+                    
+                    <button class="btn btn-outline-info" onclick="copyToClipboard('{{ file.filename }}')">
+                        <i class="fas fa-copy me-2"></i>Dosya Adını Kopyala
+                    </button>
+                    
+                    <button class="btn btn-outline-secondary" onclick="copyToClipboard('{{ file.drive_path }}')">
+                        <i class="fas fa-folder me-2"></i>Yolu Kopyala
+                    </button>
+                    
+                    <hr>
+                    
+                    <form method="POST" action="{{ url_for('delete_data', id=file.id) }}" 
+                          onsubmit="return confirm('Bu veriyi silmek istediğinizden emin misiniz?')">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-trash me-2"></i>Sil
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benzer Veriler -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Hızlı Erişim
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-1">
+                    <a href="{{ url_for('view_data', subject=file.subject) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-tag me-1"></i>
+                        Aynı konudaki veriler ({{ file.subject }})
+                    </a>
+                    
+                    {% if file.project %}
+                    <a href="{{ url_for('view_data', project=file.project) }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-project-diagram me-1"></i>
+                        Aynı projedeki veriler ({{ file.project }})
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('view_data', source=file.source) }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-source me-1"></i>
+                        Aynı kaynaktan veriler ({{ file.source }})
+                    </a>
+                    
+                    <a href="{{ url_for('view_data', file_type=file.file_type) }}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-file me-1"></i>
+                        Aynı türdeki dosyalar ({{ file.file_type.upper() }})
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Geçici bildirim göster
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed';
+        toast.style.top = '20px';
+        toast.style.right = '20px';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-check me-2"></i>Panoya kopyalandı!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        // 3 saniye sonra kaldır
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }).catch(function(err) {
+        alert('Kopyalama başarısız: ' + err);
+    });
+}
+</script>
+{% endblock %} class="table table-borderless">
+                            <tr>
+                                <td class="fw-bold text-muted">Dosya Adı:</td>
+                                <td>{{ file.filename }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-muted">Dosya Türü:</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if file.file_type == 'xlsx' or file.file_type == 'xls' %}bg-success
+                                        {% elif file.file_type == 'pdf' %}bg-danger
+                                        {% elif file.file_type == 'docx' or file.file_type == 'doc' %}bg-primary
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ file.file_type.upper() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold text-muted">Konu/Alan:</td>
+                                <td>{{ file.subject }}</td>
+                            </tr>
+                            {% if file.project %}
+                            <tr>
+                                <td class="fw-bold text-muted">Proje:</td>
+                                <td>{{ file.project }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td class="fw-bold text-muted">Kaynak:</td>
+                                <td>{{ file.source }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table

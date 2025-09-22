@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Veri Künyesi Sistemi{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 5px;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .file-type-badge {
+            font-size: 0.8em;
+            padding: 4px 8px;
+        }
+        .search-container {
+            position: relative;
+        }
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        .search-suggestion {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .search-suggestion:hover {
+            background-color: #f8f9fa;
+        }
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .tag {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-3">
+                <h4 class="mb-4">
+                    <i class="fas fa-database me-2"></i>
+                    Veri Künyesi
+                </h4>
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                        <i class="fas fa-home me-2"></i>Ana Sayfa
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'view_data' %}active{% endif %}" href="{{ url_for('view_data') }}">
+                        <i class="fas fa-list me-2"></i>Tüm Veriler
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'add_data' %}active{% endif %}" href="{{ url_for('add_data') }}">
+                        <i class="fas fa-plus me-2"></i>Yeni Veri Ekle
+                    </a>
+                    <a class="nav-link {% if request.endpoint == 'stats' %}active{% endif %}" href="{{ url_for('stats') }}">
+                        <i class="fas fa-chart-bar me-2"></i>İstatistikler
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Ana İçerik -->
+            <div class="col-md-10 p-4">
+                <!-- Flash Mesajları -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Arama önerileri
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search-input');
+            const suggestionsDiv = document.getElementById('search-suggestions');
+            
+            if (searchInput && suggestionsDiv) {
+                let debounceTimer;
+                
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(debounceTimer);
+                    const query = this.value.trim();
+                    
+                    if (query.length < 2) {
+                        suggestionsDiv.style.display = 'none';
+                        return;
+                    }
+                    
+                    debounceTimer = setTimeout(() => {
+                        fetch(`/api/search_suggestions?q=${encodeURIComponent(query)}`)
+                            .then(response => response.json())
+                            .then(suggestions => {
+                                if (suggestions.length > 0) {
+                                    suggestionsDiv.innerHTML = suggestions.map(s => 
+                                        `<div class="search-suggestion" data-value="${s.value}">${s.label}</div>`
+                                    ).join('');
+                                    suggestionsDiv.style.display = 'block';
+                                } else {
+                                    suggestionsDiv.style.display = 'none';
+                                }
+                            });
+                    }, 300);
+                });
+                
+                // Öneri seçimi
+                suggestionsDiv.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('search-suggestion')) {
+                        searchInput.value = e.target.dataset.value;
+                        suggestionsDiv.style.display = 'none';
+                        searchInput.closest('form').submit();
+                    }
+                });
+                
+                // Dışarı tıklandığında kapat
+                document.addEventListener('click', function(e) {
+                    if (!searchInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+                        suggestionsDiv.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        // Google Drive linkini aç
+        function openDriveLink(url) {
+            if (url) {
+                window.open(url, '_blank');
+            } else {
+                alert('Google Drive linki bulunamadı.');
+            }
+        }
+        
+        // Etiket girişi için yardımcı
+        function addTagInput() {
+            const tagInput = document.getElementById('tags');
+            if (tagInput) {
+                tagInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = this.value.trim();
+                        if (value && !value.endsWith(',')) {
+                            this.value = value + ', ';
+                        }
+                    }
+                });
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', addTagInput);
+    </script>
+</body>
+</html>

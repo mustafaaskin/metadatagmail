@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Veri Listesi - Veri Künyesi Sistemi{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">
+    <i class="fas fa-list me-2 text-primary"></i>
+    Veri Listesi
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('bulk_import') }}" class="btn btn-outline-primary">
+      <i class="fas fa-file-upload me-2"></i>Toplu Yükle
+    </a>
+    <a href="{{ url_for('add_data') }}" class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>Yeni Veri Ekle
+    </a>
+  </div>
+</div>
+
+<!-- Arama ve Filtreler -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-3">
+      <!-- Ana Arama -->
+      <div class="col-md-4">
+        <label for="search-input" class="form-label">Arama</label>
+        <div class="search-container">
+          <input type="text"
+                 class="form-control"
+                 id="search-input"
+                 name="search"
+                 value="{{ current_search }}"
+                 placeholder="Dosya adı, açıklama, etiket..."
+                 autocomplete="off">
+          <div id="search-suggestions" class="search-suggestions"></div>
+        </div>
+      </div>
+
+      <!-- Konu Filtresi -->
+      <div class="col-md-2">
+        <label for="subject" class="form-label">Konu</label>
+        <select class="form-select" name="subject" id="subject">
+          <option value="">Tümü</option>
+          {% for subject in subjects %}
+            <option value="{{ subject }}" {% if current_subject == subject %}selected{% endif %}>{{ subject }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Dosya Türü Filtresi -->
+      <div class="col-md-2">
+        <label for="file_type" class="form-label">Dosya Türü</label>
+        <select class="form-select" name="file_type" id="file_type">
+          <option value="">Tümü</option>
+          {% for file_type in file_types %}
+            <option value="{{ file_type }}" {% if current_file_type == file_type %}selected{% endif %}>{{ file_type|upper }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Proje Filtresi -->
+      <div class="col-md-2">
+        <label for="project" class="form-label">Proje</label>
+        <select class="form-select" name="project" id="project">
+          <option value="">Tümü</option>
+          {% for project in projects %}
+            <option value="{{ project }}" {% if current_project == project %}selected{% endif %}>{{ project }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Arama Butonları -->
+      <div class="col-md-2">
+        <label class="form-label">&nbsp;</label>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">
+            <i class="fas fa-search"></i>
+          </button>
+          <a href="{{ url_for('view_data') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-times"></i>
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Sonuç Sayısı ve Görünüm Seçimi -->
+{% if files.items %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">
+      <strong>{{ files.total }}</strong> veri bulundu
+      {% if current_search or current_subject or current_file_type or current_project %}(filtrelenmiş){% endif %}
+    </p>
+    <div class="btn-group" role="group">
+      <input type="radio" class="btn-check" name="view-mode" id="list-view" checked>
+      <label class="btn btn-outline-secondary btn-sm" for="list-view"><i class="fas fa-list"></i> Liste</label>
+      <input type="radio" class="btn-check" name="view-mode" id="grid-view">
+      <label class="btn btn-outline-secondary btn-sm" for="grid-view"><i class="fas fa-th"></i> Grid</label>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Veri Listesi -->
+<div id="list-container">
+  {% if files.items %}
+    {% for file in files.items %}
+      <div class="card mb-3 data-item">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-8">
+              <div class="d-flex align-items-start">
+                <div class="me-3">
+                  {% if file.file_type in ['xlsx','xls'] %}
+                    <i class="fas fa-file-excel text-success fa-2x"></i>
+                  {% elif file.file_type == 'pdf' %}
+                    <i class="fas fa-file-pdf text-danger fa-2x"></i>
+                  {% elif file.file_type in ['docx','doc'] %}
+                    <i class="fas fa-file-word text-primary fa-2x"></i>
+                  {% elif file.file_type == 'csv' %}
+                    <i class="fas fa-file-csv text-info fa-2x"></i>
+                  {% elif file.file_type in ['ppt','pptx'] %}
+                    <i class="fas fa-file-powerpoint text-warning fa-2x"></i>
+                  {% elif file.file_type in ['folder'] %}
+                    <i class="fas fa-folder text-warning fa-2x"></i>
+                  {% else %}
+                    <i class="fas fa-file text-secondary fa-2x"></i>
+                  {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                  <h5 class="mb-1">
+                    <a href="{{ url_for('data_detail', id=file.id) }}" class="text-decoration-none">{{ file.filename }}</a>
+                  </h5>
+                  <p class="text-muted mb-2">{{ file.description or 'Açıklama eklenmemiş' }}</p>
+
+                  <!-- Meta Bilgiler -->
+                  <div class="mb-2">
+                    <span class="badge bg-primary me-1">{{ file.subject }}</span>
+                    {% if file.project %}
+                      <span class="badge bg-info me-1">{{ file.project }}</span>
+                    {% endif %}
+                    <span class="badge bg-secondary me-1">{{ file.source }}</span>
+                    {% if file.file_size %}
+                      <span class="badge bg-light text-dark me-1">{{ file.file_size }}</span>
+                    {% endif %}
+                  </div>
+
+                  <!-- Etiketler -->
+                  {% if file.tags %}
+                    <div class="tags">
+                      {% for tag in file.tags.split(',') %}
+                        <span class="tag">{{ tag.strip() }}</span>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 text-end">
+              <div class="mb-2">
+                <small class="text-muted">
+                  <i class="fas fa-calendar me-1"></i>
+                  {{ file.upload_date.strftime('%d.%m.%Y') }}
+                </small>
+              </div>
+
+              <div class="btn-group" role="group">
+                {% if file.drive_link %}
+                  <a class="btn btn-sm btn-outline-success" href="{{ file.drive_link }}" target="_blank" rel="noopener">
+                    <i class="fab fa-google-drive me-1"></i>Aç
+                  </a>
+                {% endif %}
+                <a href="{{ url_for('data_detail', id=file.id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-eye me-1"></i>Detay
+                </a>
+                <a href="{{ url_for('edit_data', id=file.id) }}" class="btn btn-sm btn-outline-warning">
+                  <i class="fas fa-edit me-1"></i>Düzenle
+                </a>
+              </div>
+
+              <div class="mt-2">
+                <small class="text-muted">
+                  <i class="fas fa-folder me-1"></i>
+                  {{ file.drive_path[-50:] if file.drive_path|length > 50 else file.drive_path }}
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- Sayfalama -->
+    {% if files.pages > 1 %}
+      <nav aria-label="Sayfa navigasyonu">
+        <ul class="pagination justify-content-center">
+          {% if files.has_prev %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="{{ url_for('view_data', page=files.prev_num, search=current_search, subject=current_subject, file_type=current_file_type, project=current_project) }}">
+                <i class="fas fa-chevron-left"></i>
+              </a>
+            </li>
+          {% endif %}
+
+          {% for page_num in files.iter_pages() %}
+            {% if page_num %}
+              {% if page_num != files.page %}
+                <li class="page-item">
+                  <a class="page-link"
+                     href="{{ url_for('view_data', page=page_num, search=current_search, subject=current_subject, file_type=current_file_type, project=current_project) }}">{{ page_num }}</a>
+                </li>
+              {% else %}
+                <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+              {% endif %}
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if files.has_next %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="{{ url_for('view_data', page=files.next_num, search=current_search, subject=current_subject, file_type=current_file_type, project=current_project) }}">
+                <i class="fas fa-chevron-right"></i>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <!-- Veri Bulunamadı -->
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h4>Veri bulunamadı</h4>
+        <p class="text-muted">
+          {% if current_search or current_subject or current_file_type or current_project %}
+            Arama kriterlerinize uygun veri bulunamadı. Filtreleri değiştirerek tekrar deneyin.
+          {% else %}
+            Henüz hiç veri eklenmemiş. Hemen ilk veriyi ekleyerek başlayın.
+          {% endif %}
+        </p>
+        <div class="mt-3">
+          {% if current_search or current_subject or current_file_type or current_project %}
+            <a href="{{ url_for('view_data') }}" class="btn btn-outline-primary me-2">
+              <i class="fas fa-times me-1"></i>Filtreleri Temizle
+            </a>
+          {% endif %}
+          <a href="{{ url_for('add_data') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Yeni Veri Ekle
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Basit grid/liste görünüm geçişi: CSS sınıfları ile -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const listView = document.getElementById('list-view');
+  const gridView = document.getElementById('grid-view');
+  const container = document.getElementById('list-container');
+
+  function applyGrid() {
+    container.classList.add('row');
+    container.querySelectorAll('.data-item').forEach(item => {
+      item.classList.add('col-md-6', 'col-lg-4');
+      item.style.height = '250px';
+      item.style.overflow = 'hidden';
+    });
+  }
+
+  function applyList() {
+    container.classList.remove('row');
+    container.querySelectorAll('.data-item').forEach(item => {
+      item.classList.remove('col-md-6', 'col-lg-4');
+      item.style.height = 'auto';
+      item.style.overflow = 'visible';
+    });
+  }
+
+  if (gridView) gridView.addEventListener('change', () => { if (gridView.checked) applyGrid(); });
+  if (listView) listView.addEventListener('change', () => { if (listView.checked) applyList(); });
+});
+</script>
+{% endblock %}

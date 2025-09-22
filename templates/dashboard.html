@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa - Veri Künyesi Sistemi{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 mb-0">
+            <i class="fas fa-home me-2 text-primary"></i>
+            Dashboard
+        </h1>
+        <p class="text-muted">Veri künyesi sistemine hoş geldiniz</p>
+    </div>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                {% if subjects %}
+                    {% for subject, count in subjects[:5] %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>{{ subject }}</span>
+                            <span class="badge bg-light text-dark">{{ count }}</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">Veri bulunmuyor</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı Eylemler -->
+<div class="row mt-4">
+    <div class="col">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="card-title">Hızlı Eylemler</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('add_data') }}" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-plus fa-2x d-block mb-2"></i>
+                            Yeni Veri Ekle
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('view_data') }}" class="btn btn-info btn-lg w-100 mb-2">
+                            <i class="fas fa-search fa-2x d-block mb-2"></i>
+                            Veri Ara
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('stats') }}" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-chart-line fa-2x d-block mb-2"></i>
+                            İstatistikleri Gör
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-1">{{ total_files }}</h3>
+                        <p class="mb-0">Toplam Dosya</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-1">{{ file_types|length }}</h3>
+                        <p class="mb-0">Dosya Türü</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-layer-group fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-1">{{ subjects|length }}</h3>
+                        <p class="mb-0">Farklı Konu</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tags fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-1">{{ recent_files|length }}</h3>
+                        <p class="mb-0">Son Eklenen</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Son Eklenen Dosyalar -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Son Eklenen Dosyalar
+                </h5>
+                <a href="{{ url_for('view_data') }}" class="btn btn-sm btn-outline-primary">
+                    Tümünü Gör <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_files %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <tbody>
+                                {% for file in recent_files %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                {% if file.file_type == 'xlsx' or file.file_type == 'xls' %}
+                                                    <i class="fas fa-file-excel text-success fa-lg"></i>
+                                                {% elif file.file_type == 'pdf' %}
+                                                    <i class="fas fa-file-pdf text-danger fa-lg"></i>
+                                                {% elif file.file_type == 'docx' or file.file_type == 'doc' %}
+                                                    <i class="fas fa-file-word text-primary fa-lg"></i>
+                                                {% else %}
+                                                    <i class="fas fa-file text-secondary fa-lg"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    <a href="{{ url_for('data_detail', id=file.id) }}" class="text-decoration-none">
+                                                        {{ file.filename }}
+                                                    </a>
+                                                </h6>
+                                                <small class="text-muted">
+                                                    {{ file.subject }} • {{ file.source }} • 
+                                                    {{ file.upload_date.strftime('%d.%m.%Y') }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        {% if file.drive_link %}
+                                            <button class="btn btn-sm btn-outline-primary" onclick="openDriveLink('{{ file.drive_link }}')">
+                                                <i class="fab fa-google-drive me-1"></i>Aç
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Henüz veri eklenmemiş.</p>
+                        <a href="{{ url_for('add_data') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>İlk Veriyi Ekle
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Hızlı İstatistikler -->
+    <div class="col-md-4">
+        <!-- Dosya Türleri -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Dosya Türleri
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if file_types %}
+                    {% for file_type, count in file_types %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge file-type-badge
+                                {% if file_type == 'xlsx' or file_type == 'xls' %}bg-success{% elif file_type == 'pdf' %}bg-danger{% elif file_type == 'docx' or file_type == 'doc' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ file_type.upper() }}
+                            </span>
+                            <strong>{{ count }}</strong>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">Veri bulunmuyor</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Popüler Konular -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-fire me-2"></i>
+                    Popüler Konular
+                </h6>
+            </div>
+            <div class="card-body

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Veri Ekle - Veri Künyesi Sistemi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>
+                    Yeni Veri Ekle
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <!-- Dosya Adı -->
+                        <div class="col-md-6 mb-3">
+                            <label for="filename" class="form-label">
+                                <i class="fas fa-file me-1"></i>Dosya Adı *
+                            </label>
+                            <input type="text" class="form-control" id="filename" name="filename" required>
+                        </div>
+
+                        <!-- Dosya Türü -->
+                        <div class="col-md-6 mb-3">
+                            <label for="file_type" class="form-label">
+                                <i class="fas fa-file-alt me-1"></i>Dosya Türü *
+                            </label>
+                            <select class="form-select" id="file_type" name="file_type" required>
+                                <option value="">Seçiniz...</option>
+                                <option value="xlsx">Excel (.xlsx)</option>
+                                <option value="xls">Excel (.xls)</option>
+                                <option value="pdf">PDF (.pdf)</option>
+                                <option value="docx">Word (.docx)</option>
+                                <option value="doc">Word (.doc)</option>
+                                <option value="csv">CSV (.csv)</option>
+                                <option value="txt">Metin (.txt)</option>
+                                <option value="pptx">PowerPoint (.pptx)</option>
+                                <option value="other">Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Konu -->
+                        <div class="col-md-6 mb-3">
+                            <label for="subject" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Konu/Alan *
+                            </label>
+                            <input type="text" class="form-control" id="subject" name="subject" 
+                                   placeholder="Örn: Finans, Sağlık, Eğitim" required>
+                        </div>
+
+                        <!-- Proje -->
+                        <div class="col-md-6 mb-3">
+                            <label for="project" class="form-label">
+                                <i class="fas fa-project-diagram me-1"></i>Proje Adı
+                            </label>
+                            <input type="text" class="form-control" id="project" name="project" 
+                                   placeholder="Hangi proje için kullanılacak">
+                        </div>
+                    </div>
+
+                    <!-- Kaynak -->
+                    <div class="mb-3">
+                        <label for="source" class="form-label">
+                            <i class="fas fa-source me-1"></i>Kaynak *
+                        </label>
+                        <input type="text" class="form-control" id="source" name="source" 
+                               placeholder="Örn: TÜİK, Açık Veri Portalı, X Kurumu" required>
+                    </div>
+
+                    <!-- Google Drive Yolu -->
+                    <div class="mb-3">
+                        <label for="drive_path" class="form-label">
+                            <i class="fab fa-google-drive me-1"></i>Google Drive Klasör Yolu *
+                        </label>
+                        <input type="text" class="form-control" id="drive_path" name="drive_path" 
+                               placeholder="Örn: /Projeler/2024/Veri Analizi/Kaynak Veriler" required>
+                        <div class="form-text">
+                            Dosyanın Google Drive'daki tam klasör yolunu girin
+                        </div>
+                    </div>
+
+                    <!-- Google Drive Linki -->
+                    <div class="mb-3">
+                        <label for="drive_link" class="form-label">
+                            <i class="fas fa-link me-1"></i>Google Drive Direkt Linki
+                        </label>
+                        <input type="url" class="form-control" id="drive_link" name="drive_link" 
+                               placeholder="https://drive.google.com/file/d/...">
+                        <div class="form-text">
+                            Dosyaya direkt erişim için Google Drive linkini ekleyin
+                        </div>
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left me-1"></i>Açıklama
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Veri seti hakkında kısa açıklama, içeriği, kullanım amacı"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <!-- Etiketler -->
+                        <div class="col-md-8 mb-3">
+                            <label for="tags" class="form-label">
+                                <i class="fas fa-tags me-1"></i>Etiketler
+                            </label>
+                            <input type="text" class="form-control" id="tags" name="tags" 
+                                   placeholder="analiz, grafik, survey, ham veri (virgülle ayırın)">
+                            <div class="form-text">
+                                Arama kolaylığı için etiketler ekleyin (virgülle ayırın)
+                            </div>
+                        </div>
+
+                        <!-- Dosya Boyutu -->
+                        <div class="col-md-4 mb-3">
+                            <label for="file_size" class="form-label">
+                                <i class="fas fa-weight-hanging me-1"></i>Dosya Boyutu
+                            </label>
+                            <input type="text" class="form-control" id="file_size" name="file_size" 
+                                   placeholder="Örn: 2.5 MB">
+                        </div>
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>İptal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Yardım Kutusu -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Kullanım İpuçları
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li><strong>Google Drive Yolu:</strong> Dosyanın bulunduğu klasörün tam yolunu girin</li>
+                    <li><strong>Direkt Link:</strong> Google Drive'da dosyayı sağ tıklayıp "Link Al" seçeneğini kullanın</li>
+                    <li><strong>Etiketler:</strong> Arama yaparken bulabilmek için anlamlı etiketler kullanın</li>
+                    <li><strong>Konu/Alan:</strong> Veriyi kategorize etmek için genel bir alan adı verin</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Dosya adından dosya türünü otomatik algıla
+    const filenameInput = document.getElementById('filename');
+    const fileTypeSelect = document.getElementById('file_type');
+    
+    filenameInput.addEventListener('input', function() {
+        const filename = this.value.toLowerCase();
+        const extension = filename.split('.').pop();
+        
+        // Uzantıya göre dosya türünü otomatik seç
+        const extensionMap = {
+            'xlsx': 'xlsx',
+            'xls': 'xls',
+            'pdf': 'pdf',
+            'docx': 'docx',
+            'doc': 'doc',
+            'csv': 'csv',
+            'txt': 'txt',
+            'pptx': 'pptx'
+        };
+        
+        if (extensionMap[extension]) {
+            fileTypeSelect.value = extensionMap[extension];
+        }
+    });
+    
+    // Form doğrulama
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Lütfen zorunlu alanları doldurun.');
+        }
+    });
+});
+</script>
+{% endblock %}

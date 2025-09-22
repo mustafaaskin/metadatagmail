@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Toplu İçe Aktarma{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1 class="h4 mb-3">Toplu İçe Aktarma (CSV / Excel)</h1>
+  <p class="text-muted">
+    Aşağıdaki şablonla uyumlu bir <code>.csv</code> veya <code>.xlsx</code> dosyası yükleyerek kayıtları sisteme ekleyin.
+  </p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form action="{{ url_for('bulk_import') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="file" class="form-label">Dosya</label>
+          <input class="form-control" type="file" id="file" name="file" accept=".csv,.xlsx" required>
+          <div class="form-text">
+            Excel için ilk satır başlık olmalıdır. CSV ve XLSX aynı başlıkları kullanır.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">İçe Aktar</button>
+        <a href="{{ url_for('view_data') }}" class="btn btn-outline-secondary ms-2">İptal</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Tanınan başlıklar</strong>:
+    <code>filename</code>,
+    <code>drive_path</code>,
+    <code>last_modified</code>,
+    <code>drive_link</code>,
+    <code>ID</code> (yoksayılır),
+    <code>file_type</code>,
+    <code>subject</code>,
+    <code>description</code>,
+    <code>tags</code>,
+    <code>file_size</code>,
+    <code>upload_date</code>,
+    <code>status</code>,
+    <code>project</code>,
+    <code>source</code> (Excel’de yoksa varsayılan: <em>Google Drive</em>)
+    <br>
+    <em>Notlar:</em>
+    <ul class="mb-0">
+      <li><code>subject</code> boşsa <code>drive_path</code>’ten otomatik türetilir.</li>
+      <li>Tarihler; ISO metin (<code>2025-09-02T08:25:04Z</code>), Excel tarih hücresi ya da Excel seri sayısı olabilir.</li>
+      <li><code>ID</code> sütunu yalnızca referans amaçlıdır; veritabanına yazılmaz.</li>
+      <li><code>file_type</code> boşsa varsayılan <code>folder</code> kabul edilir.</li>
+    </ul>
+  </div>
+
+  <div>
+    <details>
+      <summary>Örnek ilk satır (Excel/CSV)</summary>
+<pre class="mb-0">filename,drive_path,last_modified,drive_link,ID,file_type,subject,description,tags,file_size,upload_date,status,project
+"2025.09.02 Yerel Kalkınma Hamlesi","/MESUT ÖNEL/istasyon Resimler","2025-09-02T08:24:30Z","https://drive.google.com/drive/folders/1RAC...","1RAC...","folder","istasyon Resimler","", "ajanda, foto", "", "2025-09-02T08:24:30Z","active",""</pre>
+    </details>
+  </div>
+</div>
+{% endblock %}

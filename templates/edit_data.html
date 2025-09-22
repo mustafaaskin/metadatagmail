@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}{{ file.filename }} Düzenle - Veri Künyesi Sistemi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    Veri Düzenle: {{ file.filename }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <!-- Dosya Adı -->
+                        <div class="col-md-6 mb-3">
+                            <label for="filename" class="form-label">
+                                <i class="fas fa-file me-1"></i>Dosya Adı *
+                            </label>
+                            <input type="text" class="form-control" id="filename" name="filename" 
+                                   value="{{ file.filename }}" required>
+                        </div>
+
+                        <!-- Dosya Türü -->
+                        <div class="col-md-6 mb-3">
+                            <label for="file_type" class="form-label">
+                                <i class="fas fa-file-alt me-1"></i>Dosya Türü *
+                            </label>
+                            <select class="form-select" id="file_type" name="file_type" required>
+                                <option value="">Seçiniz...</option>
+                                <option value="xlsx" {% if file.file_type == 'xlsx' %}selected{% endif %}>Excel (.xlsx)</option>
+                                <option value="xls" {% if file.file_type == 'xls' %}selected{% endif %}>Excel (.xls)</option>
+                                <option value="pdf" {% if file.file_type == 'pdf' %}selected{% endif %}>PDF (.pdf)</option>
+                                <option value="docx" {% if file.file_type == 'docx' %}selected{% endif %}>Word (.docx)</option>
+                                <option value="doc" {% if file.file_type == 'doc' %}selected{% endif %}>Word (.doc)</option>
+                                <option value="csv" {% if file.file_type == 'csv' %}selected{% endif %}>CSV (.csv)</option>
+                                <option value="txt" {% if file.file_type == 'txt' %}selected{% endif %}>Metin (.txt)</option>
+                                <option value="pptx" {% if file.file_type == 'pptx' %}selected{% endif %}>PowerPoint (.pptx)</option>
+                                <option value="other" {% if file.file_type == 'other' %}selected{% endif %}>Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Konu -->
+                        <div class="col-md-6 mb-3">
+                            <label for="subject" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Konu/Alan *
+                            </label>
+                            <input type="text" class="form-control" id="subject" name="subject" 
+                                   value="{{ file.subject }}" required>
+                        </div>
+
+                        <!-- Proje -->
+                        <div class="col-md-6 mb-3">
+                            <label for="project" class="form-label">
+                                <i class="fas fa-project-diagram me-1"></i>Proje Adı
+                            </label>
+                            <input type="text" class="form-control" id="project" name="project" 
+                                   value="{{ file.project or '' }}">
+                        </div>
+                    </div>
+
+                    <!-- Kaynak -->
+                    <div class="mb-3">
+                        <label for="source" class="form-label">
+                            <i class="fas fa-source me-1"></i>Kaynak *
+                        </label>
+                        <input type="text" class="form-control" id="source" name="source" 
+                               value="{{ file.source }}" required>
+                    </div>
+
+                    <!-- Google Drive Yolu -->
+                    <div class="mb-3">
+                        <label for="drive_path" class="form-label">
+                            <i class="fab fa-google-drive me-1"></i>Google Drive Klasör Yolu *
+                        </label>
+                        <input type="text" class="form-control" id="drive_path" name="drive_path" 
+                               value="{{ file.drive_path }}" required>
+                    </div>
+
+                    <!-- Google Drive Linki -->
+                    <div class="mb-3">
+                        <label for="drive_link" class="form-label">
+                            <i class="fas fa-link me-1"></i>Google Drive Direkt Linki
+                        </label>
+                        <input type="url" class="form-control" id="drive_link" name="drive_link" 
+                               value="{{ file.drive_link or '' }}">
+                        {% if file.drive_link %}
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-success" 
+                                        onclick="openDriveLink('{{ file.drive_link }}')">
+                                    <i class="fas fa-external-link-alt me-1"></i>Mevcut Linki Test Et
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left me-1"></i>Açıklama
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="4">{{ file.description or '' }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <!-- Etiketler -->
+                        <div class="col-md-8 mb-3">
+                            <label for="tags" class="form-label">
+                                <i class="fas fa-tags me-1"></i>Etiketler
+                            </label>
+                            <input type="text" class="form-control" id="tags" name="tags" 
+                                   value="{{ file.tags or '' }}">
+                        </div>
+
+                        <!-- Dosya Boyutu -->
+                        <div class="col-md-4 mb-3">
+                            <label for="file_size" class="form-label">
+                                <i class="fas fa-weight-hanging me-1"></i>Dosya Boyutu
+                            </label>
+                            <input type="text" class="form-control" id="file_size" name="file_size" 
+                                   value="{{ file.file_size or '' }}">
+                        </div>
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('data_detail', id=file.id) }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>İptal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Değişiklik Geçmişi -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Değişiklik Bilgileri
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end pe-3">
+                            <i class="fas fa-calendar-plus text-success fa-2x mb-2 d-block"></i>
+                            <small class="text-muted d-block">Oluşturulma</small>
+                            <strong>{{ file.upload_date.strftime('%d.%m.%Y') }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="ps-3">
+                            <i class="fas fa-calendar-edit text-warning fa-2x mb-2 d-block"></i>
+                            <small class="text-muted d-block">Son Güncelleme</small>
+                            <strong>{{ file.last_modified.strftime('%d.%m.%Y') }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        const toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed';
+        toast.style.top = '20px';
+        toast.style.right = '20px';
+        toast.style.zIndex = '9999';
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-check me-2"></i>Panoya kopyalandı!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Form değişiklik kontrolü
+    const form = document.querySelector('form');
+    const originalFormData = new FormData(form);
+    let isFormDirty = false;
+    
+    form.addEventListener('input', function() {
+        isFormDirty = true;
+    });
+    
+    // Sayfa kapatılmadan önce uyar
+    window.addEventListener('beforeunload', function(e) {
+        if (isFormDirty) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    
+    // Form gönderildiğinde uyarıyı kaldır
+    form.addEventListener('submit', function() {
+        isFormDirty = false;
+    });
+});
+</script>
+{% endblock %}
